@@ -1,0 +1,20 @@
+meta {
+  name: Actuator - Health
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:8080/actuator/health
+  body: none
+  auth: none
+}
+
+tests {
+  test('status is 200', function () { expect(res.getStatus()).to.equal(200); });
+  test('reports UP', function () { expect(res.getBody().status).to.eql('UP'); });
+}
+
+docs {
+  Spring Boot Actuator health check.
+}

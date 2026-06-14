@@ -1,0 +1,38 @@
+meta {
+  name: Update Album -POST-
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/albums
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "id": "{{albumId}}",
+    "title": "Kind of Blue (Remastered)",
+    "artist": "Miles Davis",
+    "releaseYear": "1959",
+    "genre": "Jazz",
+    "trackCount": 6
+  }
+}
+
+tests {
+  test('status is 200', function () { expect(res.getStatus()).to.equal(200); });
+  var body = res.getBody();
+  test('kept the same id', function () { expect(body.id).to.eql(bru.getVar('albumId')); });
+  test('title updated', function () { expect(body.title).to.eql('Kind of Blue (Remastered)'); });
+  test('trackCount updated', function () { expect(body.trackCount).to.eql(6); });
+}
+
+docs {
+  Updates the previously created album (same id), changing the title and track count.
+}

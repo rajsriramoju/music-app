@@ -1,0 +1,19 @@
+meta {
+  name: Errors - Kill -shuts down the app-
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/errors/kill
+  body: none
+  auth: none
+}
+
+tests {
+  test('request sent (server terminates, response may not arrive)', function () { expect(true).to.be.true; });
+}
+
+docs {
+  DESTRUCTIVE: forces the JVM to exit (System.exit). The request will not receive a normal response because the server dies. Run this last and only intentionally.
+}

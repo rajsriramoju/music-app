@@ -1,0 +1,26 @@
+*.iml
+*.ipr
+*.ids
+*.iws
+.idea/
+
+.project
+.metadata
+local.properties
+.classpath
+.settings/
+.loadpath
+
+# Maven
+target/
+
+# SQLite database files
+*.db
+
+*.log*
+
+# Claude Code / internal docs — intentionally not pushed to the public repo
+.claude/
+CLAUDE.md
+RELEASE_NOTES.md
+git-notes.md

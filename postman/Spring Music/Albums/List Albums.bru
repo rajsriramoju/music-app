@@ -1,0 +1,22 @@
+meta {
+  name: List Albums
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/albums
+  body: none
+  auth: none
+}
+
+tests {
+  test('status is 200', function () { expect(res.getStatus()).to.equal(200); });
+  var body = res.getBody();
+  test('is an array', function () { expect(body).to.be.an('array'); });
+  test('is not empty', function () { expect(body.length).to.be.above(0); });
+}
+
+docs {
+  Returns all albums. The store is seeded with 29 albums on startup.
+}

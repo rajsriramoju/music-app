@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: spring-music
+
+  # Single persistence store: an in-memory SQLite database (shared cache so the
+  # schema and data survive for the lifetime of the application).
+  datasource:
+    url: jdbc:sqlite:file:music?mode=memory&cache=shared
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      # SQLite in-memory databases exist only while a connection is open, so keep
+      # exactly one long-lived connection in the pool.
+      maximum-pool-size: 1
+      minimum-idle: 1
+      max-lifetime: 0
+
+  jpa:
+    hibernate:
+      ddl-auto: create
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    open-in-view: false
+
+# Cross-origin requests allowed from the standalone front end(s).
+# Comma-separate multiple origins (e.g. a deployed UI host).
+app:
+  cors:
+    allowed-origins: http://localhost:5173
+
+# Expose health and info endpoints for diagnostics.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

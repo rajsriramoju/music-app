@@ -1,0 +1,22 @@
+meta {
+  name: App Info
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:8080/appinfo
+  body: none
+  auth: none
+}
+
+tests {
+  test('status is 200', function () { expect(res.getStatus()).to.equal(200); });
+  var body = res.getBody();
+  test('has profiles array', function () { expect(body.profiles).to.be.an('array'); });
+  test('has services array', function () { expect(body.services).to.be.an('array'); });
+}
+
+docs {
+  Returns active Spring profiles and services (used by the UI header).
+}

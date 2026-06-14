@@ -1,0 +1,38 @@
+meta {
+  name: Create Album -PUT-
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseUrl}}/albums
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "title": "Kind of Blue",
+    "artist": "Miles Davis",
+    "releaseYear": "1959",
+    "genre": "Jazz",
+    "trackCount": 5
+  }
+}
+
+tests {
+  test('status is 200', function () { expect(res.getStatus()).to.equal(200); });
+  var body = res.getBody();
+  test('generated an id', function () { expect(body.id).to.be.a('string').and.not.empty; });
+  test('persisted title', function () { expect(body.title).to.eql('Kind of Blue'); });
+  test('persisted trackCount', function () { expect(body.trackCount).to.eql(5); });
+  bru.setVar('albumId', body.id);
+}
+
+docs {
+  Creates a new album. The server generates a random UUID id and returns the saved album.
+}

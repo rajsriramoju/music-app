@@ -1,0 +1,19 @@
+meta {
+  name: Delete Album By Id
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/albums/{{albumId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test('status is 200', function () { expect(res.getStatus()).to.equal(200); });
+}
+
+docs {
+  Deletes the album created/updated above.
+}

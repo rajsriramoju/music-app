@@ -1,0 +1,22 @@
+meta {
+  name: Get Album By Id
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/albums/{{albumId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test('status is 200', function () { expect(res.getStatus()).to.equal(200); });
+  var body = res.getBody();
+  test('matches requested id', function () { expect(body.id).to.eql(bru.getVar('albumId')); });
+  test('artist is Miles Davis', function () { expect(body.artist).to.eql('Miles Davis'); });
+}
+
+docs {
+  Fetches the album created by the previous request.
+}

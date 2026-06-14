@@ -1,0 +1,19 @@
+meta {
+  name: Errors - Throw
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/errors/throw
+  body: none
+  auth: none
+}
+
+tests {
+  test('status is 500', function () { expect(res.getStatus()).to.equal(500); });
+}
+
+docs {
+  Forces the application to throw an exception; Spring returns a 500 error response.
+}

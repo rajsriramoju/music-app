@@ -1,0 +1,309 @@
+{
+  "info": {
+    "name": "Spring Music",
+    "_postman_id": "b1e6c2a4-7d3f-4f2a-9c11-2f6b9a0e1c01",
+    "description": "Tests for every endpoint exposed by the Spring Music application (Spring Boot 4.1 / SQLite).\n\nUsage:\n1. Start the app: `java -jar target/spring-music.jar` (or `mvn spring-boot:run`).\n2. Set the `baseUrl` collection variable if you are not on http://localhost:8080.\n3. Run the collection (Collection Runner) top to bottom: the CRUD requests chain via the `albumId` variable.\n\nNote: the 'Errors' folder contains destructive demo endpoints. `Errors - Kill` shuts the app down, so it is placed last and should be run on its own.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "albumId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health & Info",
+      "item": [
+        {
+          "name": "Actuator - Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/actuator/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["actuator", "health"]
+            },
+            "description": "Spring Boot Actuator health check."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('reports UP', function () { pm.expect(pm.response.json().status).to.eql('UP'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "App Info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/appinfo",
+              "host": ["{{baseUrl}}"],
+              "path": ["appinfo"]
+            },
+            "description": "Returns active Spring profiles and services (used by the UI header)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "var body = pm.response.json();",
+                  "pm.test('has profiles array', function () { pm.expect(body.profiles).to.be.an('array'); });",
+                  "pm.test('has services array', function () { pm.expect(body.services).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Albums",
+      "item": [
+        {
+          "name": "List Albums",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/albums",
+              "host": ["{{baseUrl}}"],
+              "path": ["albums"]
+            },
+            "description": "Returns all albums. The store is seeded with 29 albums on startup."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "var body = pm.response.json();",
+                  "pm.test('is an array', function () { pm.expect(body).to.be.an('array'); });",
+                  "pm.test('is not empty', function () { pm.expect(body.length).to.be.above(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Album (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Kind of Blue\",\n  \"artist\": \"Miles Davis\",\n  \"releaseYear\": \"1959\",\n  \"genre\": \"Jazz\",\n  \"trackCount\": 5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/albums",
+              "host": ["{{baseUrl}}"],
+              "path": ["albums"]
+            },
+            "description": "Creates a new album. The server generates a random UUID id and returns the saved album."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "var body = pm.response.json();",
+                  "pm.test('generated an id', function () { pm.expect(body.id).to.be.a('string').and.not.empty; });",
+                  "pm.test('persisted title', function () { pm.expect(body.title).to.eql('Kind of Blue'); });",
+                  "pm.test('persisted trackCount', function () { pm.expect(body.trackCount).to.eql(5); });",
+                  "pm.collectionVariables.set('albumId', body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Album By Id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/albums/{{albumId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["albums", "{{albumId}}"]
+            },
+            "description": "Fetches the album created by the previous request."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "var body = pm.response.json();",
+                  "pm.test('matches requested id', function () { pm.expect(body.id).to.eql(pm.collectionVariables.get('albumId')); });",
+                  "pm.test('artist is Miles Davis', function () { pm.expect(body.artist).to.eql('Miles Davis'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Album (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{albumId}}\",\n  \"title\": \"Kind of Blue (Remastered)\",\n  \"artist\": \"Miles Davis\",\n  \"releaseYear\": \"1959\",\n  \"genre\": \"Jazz\",\n  \"trackCount\": 6\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/albums",
+              "host": ["{{baseUrl}}"],
+              "path": ["albums"]
+            },
+            "description": "Updates the previously created album (same id), changing the title and track count."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "var body = pm.response.json();",
+                  "pm.test('kept the same id', function () { pm.expect(body.id).to.eql(pm.collectionVariables.get('albumId')); });",
+                  "pm.test('title updated', function () { pm.expect(body.title).to.eql('Kind of Blue (Remastered)'); });",
+                  "pm.test('trackCount updated', function () { pm.expect(body.trackCount).to.eql(6); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Album By Id",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/albums/{{albumId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["albums", "{{albumId}}"]
+            },
+            "description": "Deletes the album created/updated above."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Deleted Album (expect empty)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/albums/{{albumId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["albums", "{{albumId}}"]
+            },
+            "description": "Confirms the album is gone. The controller returns an empty body (no album) for a missing id."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('body is empty (album not found)', function () { pm.expect(pm.response.text().trim()).to.be.empty; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Errors (demo)",
+      "item": [
+        {
+          "name": "Errors - Throw",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/errors/throw",
+              "host": ["{{baseUrl}}"],
+              "path": ["errors", "throw"]
+            },
+            "description": "Forces the application to throw an exception; Spring returns a 500 error response."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 500', function () { pm.response.to.have.status(500); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Errors - Kill (shuts down the app)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/errors/kill",
+              "host": ["{{baseUrl}}"],
+              "path": ["errors", "kill"]
+            },
+            "description": "DESTRUCTIVE: forces the JVM to exit (System.exit). The request will not receive a normal response because the server dies. Run this last and only intentionally."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('request sent (server terminates, response may not arrive)', function () { pm.expect(true).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

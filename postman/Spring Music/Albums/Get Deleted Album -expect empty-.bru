@@ -1,0 +1,20 @@
+meta {
+  name: Get Deleted Album -expect empty-
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/albums/{{albumId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test('status is 200', function () { expect(res.getStatus()).to.equal(200); });
+  test('body is empty (album not found)', function () { expect(res.getBody()?.toString().trim()).to.be.empty; });
+}
+
+docs {
+  Confirms the album is gone. The controller returns an empty body (no album) for a missing id.
+}
